@@ -1,67 +1,50 @@
-// server.js
-const sessionId = body.sessionId || body.SessionId || body.account || body.AccountSid || body.provider || 'default';
+const express = require("express");
+const bodyParser = require("body-parser");
+const cors = require("cors");
+const wppconnect = require("wppconnect");
 
+const app = express();
+app.use(cors());
+app.use(bodyParser.json());
 
-if (!to || !message) {
-return res.status(400).json({ ok: false, error: 'to and message required' });
-}
+let client;
 
+// Create WhatsApp session
+wppconnect
+  .create({
+    session: 'ghl_gateway',
+    headless: true,
+    catchQR: (qrCode) => {
+      console.log("Scan this QR code in your WhatsApp app:");
+      console.log(qrCode);
+    },
+  })
+  .then((whatsappClient) => {
+    client = whatsappClient;
+    console.log("✅ WhatsApp connected!");
+  })
+  .catch((error) => console.error("❌ Connection error:", error));
 
-await db.read();
-const session = db.data.sessions[sessionId];
-if (!session || !clients[sessionId]) {
-return res.status(400).json({ ok: false, error: 'session not connected or unknown. create session and scan qr.' });
-}
+// Simple endpoint for GHL to send messages
+app.post("/send", async (req, res) => {
+  if (!client) {
+    return res.status(500).json({ error: "WhatsApp not connected yet" });
+  }
 
+  const { phone, message } = req.body;
 
-const client = clients[sessionId];
-try {
-const phone = normalizePhone(to);
-// wppconnect's sendText accepts numbers without @c.us in many cases
-await client.sendText(phone, message);
-console.log(`[${sessionId}] sent to ${phone}: ${message}`);
-return res.json({ ok: true });
-} catch (err) {
-console.error('send error', err);
-return res.status(500).json({ ok: false, error: String(err) });
-}
+  try {
+    await client.sendText(`${phone}@c.us`, message);
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to send message" });
+  }
 });
 
-
-// Internal: handle inbound WhatsApp messages (forward to GHL inbound if configured)
-async function handleInboundMessage(sessionId, message) {
-const payload = {
-sessionId,
-from: message.from || message.sender || null,
-body: message.body || message.text || message.caption || '',
-message
-};
-
-
-if (GHL_INBOUND_URL) {
-try {
-await axios.post(GHL_INBOUND_URL, payload, {
-headers: {
-'Content-Type': 'application/json',
-'Authorization': GHL_INBOUND_API_KEY ? `Bearer ${GHL_INBOUND_API_KEY}` : ''
-}
-});
-console.log(`[${sessionId}] forwarded inbound to GHL`);
-} catch (err) {
-console.error('failed forward to GHL', err?.response?.data || err.message);
-}
-} else {
-console.log(`[${sessionId}] inbound (no GHL_INBOUND_URL set):`, payload);
-}
-}
-
-
-// Serve a basic info endpoint
-app.get('/info', (req, res) => {
-res.json({ ok: true, sessionsCount: Object.keys(db.data.sessions || {}).length });
+app.get("/", (req, res) => {
+  res.send("🚀 GHL WhatsApp Gateway is running!");
 });
 
-
-app.listen(PORT, () => {
-console.log('Server running on port', PORT);
-});
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

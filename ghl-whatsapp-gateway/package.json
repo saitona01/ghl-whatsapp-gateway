@@ -1,19 +1,15 @@
-
 {
-"name": "ghl-whatsapp-gateway",
-"version": "1.0.0",
-"description": "Custom SMS Provider that forwards GHL SMS to WhatsApp (WPPConnect)",
-"main": "server.js",
-"scripts": {
-"start": "node server.js"
-},
-"dependencies": {
-"axios": "^1.5.0",
-"body-parser": "^1.20.2",
-"cors": "^2.8.5",
-"express": "^4.18.2",
-"lowdb": "^6.0.1",
-"wppconnect": "^2.0.0",
-"ejs": "^3.1.9"
-}
+  "name": "ghl-whatsapp-gateway",
+  "version": "1.0.0",
+  "description": "A simple WhatsApp gateway for GHL using WPPConnect",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "body-parser": "^1.20.2",
+    "wppconnect": "^1.6.5",
+    "cors": "^2.8.5"
+  }
 }

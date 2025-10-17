@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>QR — <%= sessionId %></title>
+<style>body{font-family:Arial;padding:18px}</style>
+</head>
+<body>
+<h2>Session: <%= sessionId %></h2>
+<p>Status: <%= status %></p>
+<% if (qr) { %>
+<p>Scan this QR with WhatsApp (Linked Devices → Link a device)</p>
+<img src="<%= qr %>" alt="qr" style="max-width:420px" />
+<% } else { %>
+<p>No QR currently (maybe already connected). Refresh to check status.</p>
+<% } %>
+</body>
+</html>
